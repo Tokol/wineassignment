@@ -541,6 +541,92 @@ with tab2:
     with cls_tab1:
         st.subheader("📊 Baseline Models (Default Parameters)")
         
+        # SECTION 1: Configuration Summary
+        st.markdown("### ⚙️ Configuration Summary")
+        
+        col1, col2, col3 = st.columns(3)
+        
+        with col1:
+            # Data split card
+            st.markdown(f"""
+            <div style='background-color: #f0f2f6; padding: 15px; border-radius: 10px; border-left: 4px solid #722F37;'>
+            <h4 style='margin-top: 0;'>📊 Data Split</h4>
+            <p><strong>Total samples:</strong> {len(df)}</p>
+            <p><strong>Training:</strong> {len(X_train)} ({100*(1-test_size):.0f}%)</p>
+            <p><strong>Testing:</strong> {len(X_test)} ({100*test_size:.0f}%)</p>
+            <p><strong>Random seed:</strong> {random_state}</p>
+            <p><strong>Stratified:</strong> Yes</p>
+            </div>
+            """, unsafe_allow_html=True)
+        
+        with col2:
+            # Baseline parameters card - kNN
+            st.markdown(f"""
+            <div style='background-color: #f0f2f6; padding: 15px; border-radius: 10px; border-left: 4px solid #4CAF50;'>
+            <h4 style='margin-top: 0;'>🧮 k-Nearest Neighbors</h4>
+            <p><strong>n_neighbors:</strong> 5 (default)</p>
+            <p><strong>Metric:</strong> Euclidean</p>
+            <p><strong>Weights:</strong> Uniform</p>
+            <p><strong>Algorithm:</strong> Auto</p>
+            <small>Default sklearn parameters</small>
+            </div>
+            """, unsafe_allow_html=True)
+        
+        with col3:
+            # Quick visualization of split
+            split_df = pd.DataFrame({
+                'Set': ['Training', 'Testing'],
+                'Samples': [len(X_train), len(X_test)],
+                'Percentage': [100*(1-test_size), 100*test_size]
+            })
+            
+            fig_split = px.pie(split_df, values='Samples', names='Set', 
+                              title=f"Train/Test Split: {100*(1-test_size):.0f}/{100*test_size:.0f}",
+                              color='Set', color_discrete_map={'Training': '#2E7D32', 'Testing': '#C62828'},
+                              hole=0.4)
+            fig_split.update_layout(height=250, showlegend=True)
+            st.plotly_chart(fig_split, use_container_width=True)
+        
+        # Additional parameter cards in expander
+        with st.expander("📋 View All Baseline Model Parameters", expanded=False):
+            col1, col2 = st.columns(2)
+            
+            with col1:
+                # Random Forest parameters
+                st.markdown("""
+                <div style='background-color: #f0f2f6; padding: 15px; border-radius: 10px; margin-bottom: 10px;'>
+                <h5 style='margin-top: 0;'>🌲 Random Forest</h5>
+                <p><strong>n_estimators:</strong> 100 (default)</p>
+                <p><strong>max_depth:</strong> None (unlimited)</p>
+                <p><strong>min_samples_split:</strong> 2</p>
+                <p><strong>min_samples_leaf:</strong> 1</p>
+                <p><strong>random_state:</strong> """ + str(random_state) + """</p>
+                <small>Will tune n_estimators, max_depth, min_samples_split</small>
+                </div>
+                """, unsafe_allow_html=True)
+            
+            with col2:
+                # Neural Network parameters
+                st.markdown(f"""
+                <div style='background-color: #f0f2f6; padding: 15px; border-radius: 10px; margin-bottom: 10px;'>
+                <h5 style='margin-top: 0;'>🧠 Neural Network</h5>
+                <p><strong>hidden_layer_sizes:</strong> (100,)</p>
+                <p><strong>activation:</strong> ReLU</p>
+                <p><strong>solver:</strong> Adam</p>
+                <p><strong>alpha:</strong> 0.0001 (L2 regularization)</p>
+                <p><strong>max_iter:</strong> 1000</p>
+                <p><strong>random_state:</strong> {random_state}</p>
+                <small>Will tune hidden layers, alpha, learning rate</small>
+                </div>
+                """, unsafe_allow_html=True)
+        
+        st.markdown("---")
+        st.markdown("### 🚀 Run Baseline Models")
+        st.info("""
+        **Note:** Baseline models use sklearn's default parameters. 
+        After running, we'll tune hyperparameters to improve performance.
+        """)
+        
         if st.button("🚀 Run Baseline Classification", key="run_cls_baseline"):
             with st.spinner("Training baseline models..."):
                 start_time = time.time()
@@ -1254,6 +1340,95 @@ with tab3:
     # ============================================
     with reg_tab1:
         st.subheader("📊 Baseline Regression Models")
+        
+        # SECTION 1: Configuration Summary
+        st.markdown("### ⚙️ Configuration Summary")
+        
+        col1, col2, col3 = st.columns(3)
+        
+        with col1:
+            # Data split card
+            st.markdown(f"""
+            <div style='background-color: #f0f2f6; padding: 15px; border-radius: 10px; border-left: 4px solid #1565C0;'>
+            <h4 style='margin-top: 0;'>📊 Data Split</h4>
+            <p><strong>Total samples:</strong> {len(df)}</p>
+            <p><strong>Training:</strong> {len(X_train_r)} ({100*(1-test_size):.0f}%)</p>
+            <p><strong>Testing:</strong> {len(X_test_r)} ({100*test_size:.0f}%)</p>
+            <p><strong>Random seed:</strong> {random_state}</p>
+            <p><strong>Target:</strong> Alcohol content</p>
+            <p><strong>Features:</strong> 1-10 (all except alcohol & quality)</p>
+            </div>
+            """, unsafe_allow_html=True)
+        
+        with col2:
+            # Baseline parameters card - Linear Regression
+            st.markdown(f"""
+            <div style='background-color: #f0f2f6; padding: 15px; border-radius: 10px; border-left: 4px solid #FF9800;'>
+            <h4 style='margin-top: 0;'>📈 Linear Regression</h4>
+            <p><strong>Fit intercept:</strong> Yes</p>
+            <p><strong>Normalize:</strong> {normalize_features}</p>
+            <p><strong>Algorithm:</strong> Ordinary Least Squares</p>
+            <p><strong>No hyperparameters to tune</strong></p>
+            <small>Serves as simple baseline</small>
+            </div>
+            """, unsafe_allow_html=True)
+        
+        with col3:
+            # Quick visualization of split
+            split_df = pd.DataFrame({
+                'Set': ['Training', 'Testing'],
+                'Samples': [len(X_train_r), len(X_test_r)],
+                'Percentage': [100*(1-test_size), 100*test_size]
+            })
+            
+            fig_split = px.pie(split_df, values='Samples', names='Set', 
+                              title=f"Train/Test Split: {100*(1-test_size):.0f}/{100*test_size:.0f}",
+                              color='Set', color_discrete_map={'Training': '#1565C0', 'Testing': '#D32F2F'},
+                              hole=0.4)
+            fig_split.update_layout(height=250, showlegend=True)
+            st.plotly_chart(fig_split, use_container_width=True)
+        
+        # Additional parameter cards in expander
+        with st.expander("📋 View All Baseline Model Parameters", expanded=False):
+            col1, col2 = st.columns(2)
+            
+            with col1:
+                # Random Forest Regressor parameters
+                st.markdown(f"""
+                <div style='background-color: #f0f2f6; padding: 15px; border-radius: 10px; margin-bottom: 10px;'>
+                <h5 style='margin-top: 0;'>🌲 Random Forest Regressor</h5>
+                <p><strong>n_estimators:</strong> 100 (default)</p>
+                <p><strong>max_depth:</strong> None (unlimited)</p>
+                <p><strong>min_samples_split:</strong> 2</p>
+                <p><strong>min_samples_leaf:</strong> 1</p>
+                <p><strong>random_state:</strong> {random_state}</p>
+                <small>Will tune n_estimators, max_depth, min_samples_split</small>
+                </div>
+                """, unsafe_allow_html=True)
+            
+            with col2:
+                # Neural Network Regressor parameters
+                st.markdown(f"""
+                <div style='background-color: #f0f2f6; padding: 15px; border-radius: 10px; margin-bottom: 10px;'>
+                <h5 style='margin-top: 0;'>🧠 Neural Network Regressor</h5>
+                <p><strong>hidden_layer_sizes:</strong> (100,)</p>
+                <p><strong>activation:</strong> ReLU</p>
+                <p><strong>solver:</strong> Adam</p>
+                <p><strong>alpha:</strong> 0.0001 (L2 regularization)</p>
+                <p><strong>max_iter:</strong> 1000</p>
+                <p><strong>random_state:</strong> {random_state}</p>
+                <small>Will tune hidden layers, alpha, learning rate</small>
+                </div>
+                """, unsafe_allow_html=True)
+        
+        st.markdown("---")
+        st.markdown("### 🚀 Run Baseline Regression Models")
+        st.info("""
+        **Note:** 
+        - Linear Regression has no hyperparameters (simple baseline)
+        - Random Forest & Neural Network use default sklearn parameters
+        - After baseline, we'll tune RF and NN hyperparameters
+        """)
         
         if st.button("🚀 Run Baseline Regression", key="run_reg_baseline"):
             with st.spinner("Training baseline regression models..."):
